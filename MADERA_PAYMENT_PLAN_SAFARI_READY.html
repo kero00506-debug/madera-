@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="MADERA Calculator">
+    <meta name="format-detection" content="telephone=no">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MADERA PAYMENT PLANS CALCULATOR</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Importing Cairo font for better Arabic support -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for professional look */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        
+        /* Arabic Font Override */
+        body.rtl {
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+        }
+
+        .sheet-container {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .input-field {
+            border: 1px solid #d1d5db;
+            padding: 8px 12px;
+            border-radius: 6px;
+            width: 100%;
+            transition: all 0.2s;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600; /* Bolder inputs */
+            color: #111827; /* Dark Gray/Black for inputs */
+        }
+        .input-field:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+            outline: none;
+        }
+        .input-field:disabled {
+            background-color: #f9fafb;
+            color: #9ca3af;
+            cursor: not-allowed;
+            border-color: #e5e7eb;
+        }
+        
+        /* Distinct color for CALCULATED RESULTS - Indigo/Blue */
+        .calc-result { color: #2563eb !important; font-weight:800; }
+
+        /* Style for tabs */
+        .tab {
+            cursor: pointer;
+            padding: 12px 24px;
+            border-bottom: 2px solid transparent;
+            font-weight: 500;
+            color: #6b7280;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tab:hover {
+            color: #111827;
+            background-color: rgba(0,0,0,0.02);
+        }
+        .tab.active {
+            border-bottom-color: #3b82f6;
+            color: #2563eb;
+            font-weight: 600;
+            background-color: white;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+        /* Custom Scrollbar for overflow areas */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+
+        /* RTL Specific Adjustments */
+        .rtl .text-right { text-align: left; } /* Flip alignment in tables for RTL */
+        .rtl .text-left { text-align: right; }
+        .rtl .border-l { border-l: 0; border-r: 1px solid #e5e7eb; }
+        .rtl .pl-6 { padding-left: 0; padding-right: 1.5rem; }
+        .rtl .pr-4 { padding-right: 0; padding-left: 1rem; }
+        .rtl .pl-3 { padding-left: 0; padding-right: 0.75rem; }
+        .rtl .rounded-l-md { border-radius: 0 0.375rem 0.375rem 0; }
+        .rtl .rounded-r-md { border-radius: 0.375rem 0 0 0.375rem; }
+        
+        /* --- PRINT STYLES (The Report Look) --- */
+        @media print {
+            @page {
+                size: A4;
+                margin: 0.3cm; 
+            }
+            body { 
+                background-color: white !important; 
+                -webkit-print-color-adjust: exact !important; 
+                print-color-adjust: exact !important; 
+                padding: 10px !important;
+                font-size: 10pt; 
+            }
+            
+            /* Hide UI Elements */
+            .no-print, button, .tab-container, .client-input-section, .lang-toggle { 
+                display: none !important; 
+            }
+            
+            /* Layout Resets for Print */
+            .max-w-6xl { 
+                max-width: 100% !important; 
+                margin: 0 !important; 
+                padding: 0 !important; 
+            }
+            .sheet-container { 
+                box-shadow: none !important; 
+                border: 2px solid #000 !important; 
+                padding: 15px !important; 
+                margin: 0 !important; 
+                height: 98vh; 
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-start;
+            }
+            
+            /* Compacting Vertical Space for Single Page */
+            .mb-8 { margin-bottom: 1rem !important; }
+            .mb-6 { margin-bottom: 0.75rem !important; }
+            .mb-4 { margin-bottom: 0.5rem !important; }
+            .gap-8 { gap: 1rem !important; }
+            .py-3 { padding-top: 0.25rem !important; padding-bottom: 0.25rem !important; } 
+            .p-4 { padding: 0.75rem !important; }
+            
+            /* Logo sizing */
+            .text-3xl { font-size: 1.5rem !important; }
+            .text-2xl { font-size: 1.25rem !important; }
+
+            /* Input Transformations (Make them look like text) */
+            input {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                text-align: right;
+                font-weight: bold;
+                color: #000 !important;
+                width: auto !important;
+                -moz-appearance: textfield;
+                font-size: 10pt !important;
+            }
+
+            /* Placeholder handling for print */
+            input::placeholder {
+                color: transparent;
+            }
+            
+            /* Report Header Styling */
+            .report-header {
+                display: flex !important;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 2px solid #b48b3e; /* Gold Line */
+                padding-bottom: 10px;
+                margin-bottom: 15px;
+            }
+            
+            /* Coloring fixes for print */
+            .bg-gray-50, .bg-yellow-50, .bg-orange-50, .bg-purple-50 {
+                background-color: #f8f8f8 !important;
+                border: 1px solid #ddd !important;
+            }
+            
+            h1 { color: #b48b3e !important; }
+            h2 { color: #333 !important; font-size: 14pt !important; }
+            
+            /* Grid adjustments */
+            .grid-cols-1 { grid-template-columns: 1fr 1fr !important; gap: 15px !important; }
+            
+            /* Reveal hidden print elements */
+            .print-only { display: block !important; }
+            .hidden-on-screen { display: block !important; }
+
+            /* Footer Positioning */
+            .print-footer {
+                margin-top: auto !important; 
+                padding-top: 10px;
+                border-top: 1px solid #ddd;
+            }
+
+            /* RTL Print Fixes */
+            .rtl .report-header { flex-direction: row-reverse; } /* Ensure header aligns correctly in RTL print */
+            .rtl input { text-align: left; } /* Flip input align in RTL print */
+        }
+        
+        .print-only { display: none; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body class="p-4 sm:p-8 min-h-screen transition-all duration-300">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Main Header (Screen View) -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4 border-b border-gray-200 pb-6 no-print">
+            <div class="flex items-center gap-6">
+                <!-- Text Logo -->
+                <div class="flex flex-col">
+                     <h1 class="text-3xl font-extrabold text-[#b48b3e] tracking-tight" style="font-family: serif;">MADERA</h1>
+                     <span class="text-xs uppercase tracking-[0.2em] text-gray-500 font-semibold" data-i18n="logoSub">Real Estate Consultancy</span>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight border-l pl-6 border-gray-300 rtl:border-l-0 rtl:border-r rtl:pl-0 rtl:pr-6" data-i18n="mainTitle">CALCULATOR</h1>
+                    <p class="text-gray-500 text-sm mt-1 pl-6 rtl:pl-0 rtl:pr-6" data-i18n="mainSub">Financial Consultancy Tool</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <!-- Language Toggle -->
+                <button onclick="toggleLanguage()" class="lang-toggle flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition text-sm font-medium shadow-sm">
+                    <span class="text-lg">🌐</span>
+                    <span id="langBtnText">العربية</span>
+                </button>
+
+                <button onclick="window.print()" class="flex items-center gap-2 px-5 py-2.5 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition text-sm font-medium shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    <span data-i18n="exportBtn">Export PDF / Print</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab Navigation (Swapped Order) -->
+        <div class="flex border-b border-gray-200 mb-6 overflow-x-auto no-scrollbar tab-container">
+            <div id="tab-4" class="tab active whitespace-nowrap" onclick="showSheet('sheet4', 'tab-4')">
+                <span>🧮</span> <span data-i18n="tabDeductions">Custom Payment Plan</span>
+            </div>
+            <div id="tab-2" class="tab whitespace-nowrap" onclick="showSheet('sheet2', 'tab-2')">
+                <span>📈</span> <span data-i18n="tabFrontLoaded">Front Loaded / Custom %</span>
+            </div>
+        </div>
+
+        <!-- Sheet 4: Custom Deductions Plan (Moved First & Default Visible) -->
+        <div id="sheet4" class="sheet-container bg-white p-6 md:p-8">
+            
+            <!-- PRINT HEADER (Hidden on Screen) -->
+            <div class="print-only report-header">
+                <div>
+                     <h1 class="text-3xl font-extrabold text-[#b48b3e] tracking-tight" style="font-family: serif;">MADERA</h1>
+                     <span class="text-xs uppercase tracking-[0.2em] text-gray-500 font-semibold" data-i18n="logoSub">Real Estate Consultancy</span>
+                </div>
+                <div class="text-right rtl:text-left">
+                    <h1 class="font-bold text-2xl uppercase" data-i18n="printTitleS4">Payment Plan Report</h1>
+                    <p class="text-sm text-gray-500" data-i18n="printSub"></p>
+                </div>
+            </div>
+
+             <!-- Print Meta Data (Client Name & Sales) -->
+             <div class="print-only mb-8 bg-gray-50 p-4 border rounded">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <span class="text-gray-500 text-xs uppercase font-bold block" data-i18n="clientLabel">Prepared For Client:</span>
+                        <div class="text-xl font-bold text-gray-900 mt-1 border-b border-gray-300 pb-1" id="printClientName_s4">Guest Client</div>
+                        
+                         <!-- Sales Info in Print (Hidden if empty) -->
+                         <div class="sales-info-container mt-3 pt-2 hidden">
+                            <span class="text-gray-500 text-xs uppercase font-bold block" data-i18n="salesLabel">Sales Agent:</span>
+                            <div class="text-sm font-medium text-gray-800">
+                               <span id="printSalesName_s4">-</span> 
+                               <span class="mx-2 text-gray-300">|</span> 
+                               <span dir="ltr" id="printSalesPhone_s4">-</span>
+                            </div>
+                       </div>
+                    </div>
+                    <div class="text-right rtl:text-left">
+                        <span class="text-gray-500 text-xs uppercase font-bold block" data-i18n="dateLabel">Date:</span>
+                        <div class="text-lg font-medium text-gray-800 mt-1" id="printDate_s4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mb-6 border-b pb-4 no-print">
+                <h2 class="text-xl font-bold text-gray-800" data-i18n="tabDeductions">Custom Payment Plan</h2>
+                <span class="text-xs font-semibold  bg-orange-50 px-3 py-1 rounded-full uppercase no-print" data-i18n="deductionBadge">Specific Payment Plan</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- INPUTS -->
+                <div>
+                    <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2" data-i18n="paramsTitle">Plan Parameters</h3>
+                    <table class="w-full text-sm text-left rtl:text-right text-gray-700">
+                        <tbody class="divide-y divide-gray-100">
+                            <tr>
+                                <td class="py-3 pr-4 font-medium" data-i18n="unitPrice">Unit Price</td>
+                                <td class="py-3"><input type="number" id="s4_unitPrice" placeholder="0" oninput="calculateSheet4()" class="input-field text-right rtl:text-left"></td>
+                                <td class="py-3 pl-3 text-gray-500 w-12" data-i18n="currency">EGP</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 pr-4 font-medium" data-i18n="downPayment">Down Payment (%)</td>
+                                <td class="py-3"><input type="number" id="s4_dpPercent" placeholder="0" min="0" max="100" oninput="calculateSheet4()" class="input-field text-right rtl:text-left"></td>
+                                <td class="py-3 pl-3 text-gray-500">%</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 pr-4 font-medium" data-i18n="installYears">Installment Years</td>
+                                <td class="py-3"><input type="number" id="s4_installYears" placeholder="0" min="1" oninput="calculateSheet4()" class="input-field text-right rtl:text-left"></td>
+                                <td class="py-3 pl-3 text-gray-500" data-i18n="years">Years</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 pr-4 font-medium" data-i18n="deliveryPayment">Delivery Payment (%)</td>
+                                <td class="py-3"><input type="number" id="s4_hoPercent" placeholder="0" min="0" max="100" oninput="calculateSheet4()" class="input-field text-right rtl:text-left"></td>
+                                <td class="py-3 pl-3 text-gray-500">%</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 pr-4 font-medium" data-i18n="maintenance">Maintenance Fee (%)</td>
+                                <td class="py-3"><input type="number" id="s4_maintPercent" placeholder="0" min="0" max="100" oninput="calculateSheet4()" class="input-field text-right rtl:text-left"></td>
+                                <td class="py-3 pl-3 text-gray-500">%</td>
+                            </tr>
+                            
+                            <!-- Custom Payments -->
+                            <tr class="bg-orange-50">
+                                <td class="py-3 pr-4 pl-2 font-bold text-gray-800 rounded-l-md rtl:rounded-l-none rtl:rounded-r-md" data-i18n="payAfter3m">Payment after 3 Months</td>
+                                <td class="py-3">
+                                    <input type="number" id="s4_pay3m_pct" placeholder="0" min="0" max="100" oninput="calculateSheet4()" class="input-field text-right rtl:text-left border-orange-300 focus:ring-orange-200">
+                                </td>
+                                <td class="py-3 pl-3 text-gray-500 rounded-r-md rtl:rounded-r-none rtl:rounded-l-md">%</td>
+                            </tr>
+                            <tr class="bg-orange-50">
+                                <td class="py-3 pr-4 pl-2 font-bold text-gray-800 rounded-l-md rtl:rounded-l-none rtl:rounded-r-md" data-i18n="payAfter6m">Payment after 6 Months</td>
+                                <td class="py-3">
+                                    <input type="number" id="s4_pay6m_pct" placeholder="0" min="0" max="100" oninput="calculateSheet4()" class="input-field text-right rtl:text-left border-orange-300 focus:ring-orange-200">
+                                </td>
+                                <td class="py-3 pl-3 text-gray-500 rounded-r-md rtl:rounded-r-none rtl:rounded-l-md">%</td>
+                            </tr>
+                            
+                            <!-- Annual Payments -->
+                            <tr class="bg-gray-50">
+                                <td class="py-3 pr-4 pl-2 font-medium" data-i18n="mandatoryAnnual">Mandatory Annual Payment (%)</td>
+                                <td class="py-3">
+                                    <input type="number" id="s4_annualVal_pct" placeholder="0" min="0" max="100" oninput="calculateSheet4()" class="input-field text-right rtl:text-left">
+                                </td>
+                                <td class="py-3 pl-3 text-gray-500 rounded-r-md rtl:rounded-r-none rtl:rounded-l-md">%</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="py-3 pr-4 pl-2 font-medium" data-i18n="annualPayment">Annual Payment</td>
+                                <td class="py-3"><input type="number" id="s4_annualPayment" placeholder="0" min="0" oninput="calculateSheet4()" class="input-field text-right rtl:text-left"></td>
+                                <td class="py-3 pl-3 text-gray-500 rounded-r-md rtl:rounded-r-none rtl:rounded-l-md" data-i18n="count">Payment</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- OUTPUTS -->
+                <div class="bg-gray-50 rounded-xl p-6 border border-gray-100 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2" data-i18n="breakdownTitle">Payment Plan Breakdown</h3>
+                        <div class="space-y-3 mb-6">
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200 border-dashed">
+                                <span class="text-gray-600" data-i18n="downPayment">Down Payment</span>
+                                <span class="calc-result" id="s4_dpAmount">-</span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200 border-dashed">
+                                <span class="text-gray-600" data-i18n="deliveryPayment">Delivery Payment</span>
+                                <span class="calc-result" id="s4_hoAmount">-</span>
+                            </div>
+
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200 border-dashed">
+                                <span class="text-gray-600" data-i18n="payAfter3m">Payment after 3 Months</span>
+                                <span class="calc-result " id="s4_pay3mAmt">-</span>
+                            </div>
+                            
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200 border-dashed">
+                                <span class="text-gray-600" data-i18n="payAfter6m">Payment after 6 Months</span>
+                                <span class="calc-result " id="s4_pay6mAmt">-</span>
+                            </div>
+
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200 border-dashed">
+                                <span class="text-gray-600" data-i18n="totalAnnual">Total Mandatory Annual</span>
+                                <span class="calc-result" id="s4_annualTotalAmt">-</span>
+                            </div>
+                            <div class="text-right rtl:text-left text-xs text-gray-400 mb-2">
+                                (<span id="s4_disp_annualPayment">-</span> <span data-i18n="paymentsOf">payments of</span> <span id="s4_disp_annualSingle" class="font-bold text-gray-600">-</span>)
+                            </div>
+
+                            <div class="flex justify-between items-center py-2 border-t border-gray-100 bg-gray-100 px-2 rounded">
+                                <span class="text-gray-600 text-xs" data-i18n="maintenanceExtra">Maintenance Fee (Extra)</span>
+                                <span class="calc-result text-gray-500 text-sm" id="s4_maintAmount">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-gray-200 break-inside-avoid">
+                        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                            <h4 class="text-xs font-bold text-gray-400 uppercase mb-2" data-i18n="remainingTitle">Remaining Installments</h4>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <div class="text-xs text-gray-500" data-i18n="monthly">Monthly</div>
+                                    <div class="calc-result text-lg text-blue-600" id="s4_monthly">-</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-gray-500" data-i18n="quarterly">Quarterly</div>
+                                    <div class="calc-result text-lg" id="s4_quarterly">-</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-gray-500" data-i18n="semiAnnual">Semi-Annual</div>
+                                    <div class="calc-result text-lg" id="s4_semiAnnual">-</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-gray-500" data-i18n="annual">Annual</div>
+                                    <div class="calc-result text-lg" id="s4_annual">-</div>
+                                </div>
+                            </div>
+                             <div class="text-right rtl:text-left mt-3 text-xs text-gray-400"><span data-i18n="totalFinanced">Total Financed:</span> <span id="s4_financedAmount">0</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+             <!-- Print Footer -->
+             <div class="print-only print-footer text-center">
+                <p class="text-xs text-gray-500"><span data-i18n="footerText">Madera Real Estate Consultancy</span> &copy; <span class="current-year"></span> - <span data-i18n="confidential"> Financial Proposal</span></p>
+                <p class="text-[10px] text-gray-400 mt-1 font-bold text-red-400" data-i18n="disclaimer">Disclaimer: Prices and plans are subject to change.</p>
+            </div>
+        </div>
+
+        <!-- Sheet 2: Front Loaded (Moved Second & Default Hidden) -->
+        <div id="sheet2" class="sheet-container bg-white p-6 md:p-8 hidden">
+            
+            <!-- PRINT HEADER (Hidden on Screen) -->
+            <div class="print-only report-header">
+                <div>
+                     <h1 class="text-3xl font-extrabold text-[#b48b3e] tracking-tight" style="font-family: serif;">MADERA</h1>
+                     <span class="text-xs uppercase tracking-[0.2em] text-gray-500 font-semibold" data-i18n="logoSub">Real Estate Consultancy</span>
+                </div>
+                <div class="text-right rtl:text-left">
+                    <h1 class="font-bold text-2xl uppercase" data-i18n="printTitleS2">Payment Plan Report</h1>
+                    <p class="text-sm text-gray-500" data-i18n="printSub"></p>
+                </div>
+            </div>
+
+            <!-- Print Meta Data (Client Name & Sales Info) -->
+            <div class="print-only mb-8 bg-gray-50 p-4 border rounded">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <span class="text-gray-500 text-xs uppercase font-bold block" data-i18n="clientLabel">Prepared For Client:</span>
+                        <div class="text-xl font-bold text-gray-900 mt-1 border-b border-gray-300 pb-1" id="printClientName_s2">Guest Client</div>
+                        
+                        <!-- Sales Info in Print (Hidden if empty) -->
+                        <div class="sales-info-container mt-3 pt-2 hidden">
+                             <span class="text-gray-500 text-xs uppercase font-bold block" data-i18n="salesLabel">Sales Agent:</span>
+                             <div class="text-sm font-medium text-gray-800">
+                                <span id="printSalesName_s2">-</span> 
+                                <span class="mx-2 text-gray-300">|</span> 
+                                <span dir="ltr" id="printSalesPhone_s2">-</span>
+                             </div>
+                        </div>
+                    </div>
+                    <div class="text-right rtl:text-left">
+                        <span class="text-gray-500 text-xs uppercase font-bold block" data-i18n="dateLabel">Date:</span>
+                        <div class="text-lg font-medium text-gray-800 mt-1" id="printDate_s2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mb-6 border-b pb-4 no-print">
+                <h2 class="text-xl font-bold text-gray-800" data-i18n="tabFrontLoaded">Front Loaded / Custom Stages</h2>
+                <span class="text-xs font-semibold text-purple-600 bg-purple-50 px-3 py-1 rounded-full uppercase" data-i18n="stagedModelBadge">Staged Model</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- INPUTS -->
+                <div>
+                     <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2" data-i18n="paramsTitle">Plan Parameters</h3>
+                    <table class="w-full text-sm text-left rtl:text-right text-gray-700">
+                        <tbody class="divide-y divide-gray-100">
+                            <tr>
+                                <td class="py-3 pr-4 font-medium" data-i18n="unitPrice">Unit Price</td>
+                                <td class="py-3"><input type="number" id="s2_unitPrice" placeholder="0" oninput="calculateSheet2()" class="input-field text-right rtl:text-left"></td>
+                                <td class="py-3 pl-3 text-gray-500 w-12" data-i18n="currency">EGP</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 pr-4 font-medium" data-i18n="downPayment">Down Payment</td>
+                                <td class="py-3"><input type="number" id="s2_dpPercent" placeholder="0" min="0" max="100" oninput="calculateSheet2()" class="input-field text-right rtl:text-left"></td>
+                                <td class="py-3 pl-3 text-gray-500">%</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 pr-4 font-medium" data-i18n="totalDuration">Total Duration</td>
+                                <td class="py-3"><input type="number" id="s2_totalYears" placeholder="0" min="1" oninput="calculateSheet2()" class="input-field text-right rtl:text-left"></td>
+                                <td class="py-3 pl-3 text-gray-500" data-i18n="years">Years</td>
+                            </tr>
+                            <tr class="bg-yellow-50">
+                                <td class="py-3 pr-4 pl-2 font-bold text-gray-800 rounded-l-md rtl:rounded-l-none rtl:rounded-r-md" data-i18n="stage1Duration">Stage 1 Duration</td>
+                                <td class="py-3"><input type="number" id="s2_s1Duration" placeholder="0" min="1" oninput="calculateSheet2()" class="input-field text-right rtl:text-left border-yellow-300 focus:ring-yellow-200"></td>
+                                <td class="py-3 pl-3 text-gray-500 rounded-r-md rtl:rounded-r-none rtl:rounded-l-md" data-i18n="years">Years</td>
+                            </tr>
+                            <tr class="bg-yellow-50">
+                                <td class="py-3 pr-4 pl-2 font-bold text-gray-800 rounded-l-md rtl:rounded-l-none rtl:rounded-r-md" data-i18n="stage1Load">Stage 1 Load %</td>
+                                <td class="py-3"><input type="number" id="s2_s1Percent" placeholder="0" min="0" max="100" oninput="calculateSheet2()" class="input-field text-right rtl:text-left border-yellow-300 focus:ring-yellow-200"></td>
+                                <td class="py-3 pl-3 text-gray-500 rounded-r-md rtl:rounded-r-none rtl:rounded-l-md">%</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 pr-4 font-medium text-gray-500" data-i18n="stage2Load">Stage 2 Load % (Auto)</td>
+                                <td class="py-3"><input type="number" id="s2_s2Percent" placeholder="-" class="input-field text-right rtl:text-left bg-gray-100 text-gray-500" disabled></td>
+                                <td class="py-3 pl-3 text-gray-500">%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- OUTPUTS -->
+                <div class="space-y-6">
+                    <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2 print-only" data-i18n="scheduleTitle">Financial Schedule</h3>
+                    
+                    <!-- DP Output -->
+                    <div class="bg-gray-50 p-4 rounded-lg flex justify-between items-center border border-gray-200">
+                        <span class="font-medium text-gray-700" data-i18n="dpAmount">Down Payment Amount</span>
+                        <span class="calc-result text-xl" id="s2_dpAmount">-</span>
+                    </div>
+
+                    <!-- Stage 1 -->
+                    <div class="bg-white border border-yellow-200 rounded-xl shadow-sm overflow-hidden break-inside-avoid">
+                        <div class="bg-yellow-50 px-4 py-2 border-b border-yellow-100 flex justify-between items-center">
+                            <h3 class="font-bold text-yellow-800"><span data-i18n="stage1">Stage 1</span> (<span data-i18n="first">First</span> <span id="s2_disp_s1Years">-</span> <span data-i18n="years">Years</span>)</h3>
+                            <span class="text-xs bg-white text-yellow-800 px-2 py-0.5 rounded border border-yellow-200 font-mono" id="s2_s1TotalAmount">-</span>
+                        </div>
+                        <div class="p-4 grid grid-cols-2 gap-4">
+                            <div>
+                                <div class="text-xs text-gray-500 uppercase" data-i18n="monthly">Monthly</div>
+                                <div class="calc-result text-lg" id="s2_s1Monthly">-</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 uppercase" data-i18n="quarterly">Quarterly</div>
+                                <div class="calc-result text-lg" id="s2_s1Quarterly">-</div>
+                            </div>
+                             <div>
+                                <div class="text-xs text-gray-500 uppercase" data-i18n="semiAnnual">Semi-Annual</div>
+                                <div class="calc-result text-lg" id="s2_s1SemiAnnual">-</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 uppercase" data-i18n="annual">Annual</div>
+                                <div class="calc-result text-lg" id="s2_s1Annual">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stage 2 -->
+                    <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden opacity-90 break-inside-avoid">
+                        <div class="bg-gray-100 px-4 py-2 border-b border-gray-200 flex justify-between items-center">
+                            <h3 class="font-bold text-gray-700"><span data-i18n="stage2">Stage 2</span> (<span data-i18n="remaining">Remaining</span> <span id="s2_disp_s2Years">-</span> <span data-i18n="years">Years</span>)</h3>
+                            <span class="text-xs bg-white text-gray-600 px-2 py-0.5 rounded border border-gray-200 font-mono" id="s2_s2TotalAmount">-</span>
+                        </div>
+                        <div class="p-4 grid grid-cols-2 gap-4">
+                            <div>
+                                <div class="text-xs text-gray-500 uppercase" data-i18n="monthly">Monthly</div>
+                                <div class="calc-result text-lg" id="s2_s2Monthly">-</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 uppercase" data-i18n="quarterly">Quarterly</div>
+                                <div class="calc-result text-lg" id="s2_s2Quarterly">-</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 uppercase" data-i18n="semiAnnual">Semi-Annual</div>
+                                <div class="calc-result text-lg" id="s2_s2SemiAnnual">-</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 uppercase" data-i18n="annual">Annual</div>
+                                <div class="calc-result text-lg" id="s2_s2Annual">-</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Print Footer -->
+            <div class="print-only print-footer text-center">
+                <p class="text-xs text-gray-500"><span data-i18n="footerText">Madera Real Estate Consultancy</span> &copy; <span class="current-year"></span> - <span data-i18n="confidential"> Financial Proposal</span></p>
+                <p class="text-[10px] text-gray-400 mt-1 font-bold text-red-400" data-i18n="disclaimer">Disclaimer: Prices and plans are subject to change.</p>
+            </div>
+        </div>
+        
+        <!-- INPUT SECTION (Appears at bottom of screen) -->
+        <div class="mt-8 p-6 bg-white border border-gray-200 rounded-xl shadow-sm client-input-section no-print">
+            <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                </svg>
+                <span data-i18n="reportDetails">Report Details</span>
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm text-gray-600 mb-1" data-i18n="clientNamePlace">Client Name</label>
+                    <input type="text" id="clientNameInput" placeholder="Guest Client" class="input-field text-left rtl:text-right" oninput="updateReportDetails()">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-600 mb-1" data-i18n="salesNamePlace">Sales Agent Name</label>
+                    <input type="text" id="salesNameInput" placeholder="" class="input-field text-left rtl:text-right" oninput="updateReportDetails()">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-600 mb-1" data-i18n="salesPhonePlace">Sales Agent Phone</label>
+                    <input type="text" id="salesPhoneInput" placeholder="" class="input-field text-left rtl:text-right" oninput="updateReportDetails()">
+                </div>
+            </div>
+
+            <div class="text-right rtl:text-left">
+                 <button onclick="window.print()" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium">
+                    <span data-i18n="generateBtn">Generate Report</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Translations ---
+        const translations = {
+            en: {
+                logoSub: "Real Estate Consultancy",
+                mainTitle: "CALCULATOR",
+                mainSub: "Financial Consultancy Tool",
+                exportBtn: "Export PDF / Print",
+                tabFrontLoaded: "Front Loaded / Custom %",
+                tabDeductions: "Custom Payment Plan",
+                printTitleS2: "Payment Plan Report",
+                printTitleS4: "Payment Plan Report",
+                printSub: "",
+                clientLabel: "Prepared For Client:",
+                salesLabel: "Sales Agent:",
+                dateLabel: "Date:",
+                stagedModelBadge: "Staged Model",
+                deductionBadge: "Specific Payment Plan",
+                paramsTitle: "Plan Parameters",
+                unitPrice: "Unit Price",
+                currency: "EGP",
+                downPayment: "Down Payment",
+                years: "Years",
+                totalDuration: "Total Duration",
+                stage1Duration: "Stage 1 Duration",
+                stage1Load: "Stage 1 Load %",
+                stage2Load: "Stage 2 Load % (Auto)",
+                scheduleTitle: "Financial Schedule",
+                dpAmount: "Down Payment Amount",
+                stage1: "Stage 1",
+                stage2: "Stage 2",
+                first: "First",
+                remaining: "Remaining",
+                monthly: "Monthly",
+                quarterly: "Quarterly",
+                semiAnnual: "Semi-Annual",
+                annual: "Annual",
+                footerText: "Madera Real Estate Consultancy",
+                confidential: " Financial Proposal",
+                disclaimer: "Disclaimer: Prices and plans are subject to change.",
+                installYears: "Installment Years",
+                deliveryPayment: "Delivery Payment",
+                maintenance: "Maintenance Fee (%)",
+                payAfter3m: "Payment after 3 Months",
+                payAfter6m: "Payment after 6 Months",
+                mandatoryAnnual: "Mandatory Annual Payment (%)",
+                annualPayment: "Annual Payment",
+                count: "Payment",
+                breakdownTitle: "Payment Plan Breakdown",
+                totalAnnual: "Total Mandatory Annual",
+                paymentsOf: "payments of",
+                maintenanceExtra: "Maintenance Fee (Extra)",
+                remainingTitle: "Remaining Installments",
+                totalFinanced: "Total Financed:",
+                reportDetails: "Report Details",
+                clientNamePlace: "Client Name",
+                salesNamePlace: "Sales Agent Name",
+                salesPhonePlace: "Sales Agent Phone",
+                generateBtn: "Generate Report"
+            },
+            ar: {
+                logoSub: "Real Estate Consultancy",
+                mainTitle: "الحاسبة",
+                mainSub: "أداة الاستشارات المالية",
+                exportBtn: "طباعة / PDF",
+                tabFrontLoaded: "نظام المراحل / مخصص",
+                tabDeductions: "نظام الخصم المباشر",
+                printTitleS2: "تقرير خطة الدفع",
+                printTitleS4: "تقرير خطة السداد",
+                printSub: "",
+                clientLabel: "تم التجهيز للعميل:",
+                salesLabel: "مسؤول المبيعات:",
+                dateLabel: "التاريخ:",
+                stagedModelBadge: "نظام المراحل",
+                deductionBadge: "خصومات محددة",
+                paramsTitle: "معطيات الخطة",
+                unitPrice: "سعر الوحدة",
+                currency: "ج.م",
+                downPayment: "الدفعة المقدمة",
+                years: "سنوات",
+                totalDuration: "المدة الكلية",
+                stage1Duration: "مدة المرحلة الأولى",
+                stage1Load: "نسبة تحميل المرحلة 1",
+                stage2Load: "نسبة تحميل المرحلة 2",
+                scheduleTitle: "الجدول المالي",
+                dpAmount: "قيمة الدفعة المقدمة",
+                stage1: "المرحلة الأولى",
+                stage2: "المرحلة الثانية",
+                first: "أول",
+                remaining: "المتبقي",
+                monthly: "شهري",
+                quarterly: "ربع سنوي",
+                semiAnnual: "نصف سنوي",
+                annual: "سنوي",
+                footerText: "MADERA REAL ESTATE CONSULTANCY",
+                confidential: "عرض مالي ",
+                disclaimer: "تنويه: الأسعار والخطط قابلة للتغيير.",
+                installYears: "سنوات التقسيط",
+                deliveryPayment: "دفعة الاستلام (Delivery)",
+                maintenance: "وديعة الصيانة (%)",
+                payAfter3m: "دفعة بعد 3 شهور",
+                payAfter6m: "دفعة بعد 6 شهور",
+                mandatoryAnnual: "الدفعة السنوية الإلزامية (%)",
+                annualPayment: "دفعة سنوية",
+                count: "دفعة",
+                breakdownTitle: "تفاصيل السداد",
+                totalAnnual: "إجمالي الدفعات",
+                paymentsOf: "دفعات بقيمة",
+                maintenanceExtra: "وديعة الصيانة (إضافي)",
+                remainingTitle: "الأقساط المتبقية",
+                totalFinanced: "إجمالي المبلغ الممول:",
+                reportDetails: "بيانات التقرير",
+                clientNamePlace: "اسم العميل",
+                salesNamePlace: "اسم مسؤول المبيعات",
+                salesPhonePlace: "رقم الهاتف",
+                generateBtn: "إصدار التقرير"
+            }
+        };
+
+        let currentLang = 'en';
+
+        // --- Utility Functions ---
+        function formatMoney(amount) {
+            return parseFloat(amount).toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-EG', { style: 'currency', currency: 'EGP', maximumFractionDigits: 0 });
+        }
+
+        function getVal(id) {
+            const val = document.getElementById(id).value;
+            return val === "" ? 0 : parseFloat(val);
+        }
+
+        function setText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.innerText = text;
+        }
+
+        function setVal(id, val) {
+            const el = document.getElementById(id);
+            if (el) el.value = val;
+        }
+
+        // --- Language Switching ---
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            
+            // 1. Update Body Class for RTL/Font
+            if (currentLang === 'ar') {
+                document.body.classList.add('rtl');
+                document.getElementById('langBtnText').innerText = "English";
+            } else {
+                document.body.classList.remove('rtl');
+                document.getElementById('langBtnText').innerText = "العربية";
+            }
+
+            // 2. Update Text Content
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang][key]) {
+                    el.innerText = translations[currentLang][key];
+                }
+            });
+
+            // 3. Re-calculate to update currency formatting
+            calculateSheet2();
+            calculateSheet4();
+            updateReportDetails();
+        }
+
+        // --- Sheet Switching ---
+        function showSheet(sheetId, tabId) {
+            document.querySelectorAll('.sheet-container').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            document.getElementById(sheetId).classList.remove('hidden');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // --- Report Details Logic ---
+        function updateReportDetails() {
+            const clientName = document.getElementById('clientNameInput').value;
+            const salesName = document.getElementById('salesNameInput').value;
+            const salesPhone = document.getElementById('salesPhoneInput').value;
+
+            const displayClient = clientName ? clientName : (currentLang === 'ar' ? "عميل زائر" : "Guest Client");
+            
+            setText('printClientName_s2', displayClient);
+            setText('printClientName_s4', displayClient);
+
+            // Update Sales Info Text
+            setText('printSalesName_s2', salesName);
+            setText('printSalesPhone_s2', salesPhone);
+            setText('printSalesName_s4', salesName);
+            setText('printSalesPhone_s4', salesPhone);
+
+            // Logic to Show/Hide Sales Section if Empty
+            const hasSalesInfo = salesName.trim() !== "" || salesPhone.trim() !== "";
+            document.querySelectorAll('.sales-info-container').forEach(el => {
+                if(hasSalesInfo) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        // --- Initialization ---
+        window.onload = function() {
+            const today = new Date().toLocaleDateString('en-GB', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            });
+            setText('printDate_s2', today);
+            setText('printDate_s4', today);
+            
+            const year = new Date().getFullYear();
+            document.querySelectorAll('.current-year').forEach(el => el.innerText = year);
+        };
+
+        // --- Sheet 2 Logic ---
+        function calculateSheet2() {
+            const price = getVal('s2_unitPrice');
+            const dpPercent = getVal('s2_dpPercent');
+            const totalYears = getVal('s2_totalYears');
+            const s1Years = getVal('s2_s1Duration');
+            const s1Percent = getVal('s2_s1Percent');
+
+            if (price > 0) {
+                const dpAmount = price * (dpPercent / 100);
+                setText('s2_dpAmount', formatMoney(dpAmount));
+
+                const remaining = price - dpAmount;
+                const s1Amount = remaining * (s1Percent / 100);
+                setText('s2_s1TotalAmount', formatMoney(s1Amount));
+                setText('s2_disp_s1Years', s1Years);
+
+                if (s1Years > 0 && s1Amount > 0) {
+                    setText('s2_s1Monthly', formatMoney(s1Amount / (s1Years * 12)));
+                    setText('s2_s1Quarterly', formatMoney(s1Amount / (s1Years * 4)));
+                    setText('s2_s1SemiAnnual', formatMoney(s1Amount / (s1Years * 2)));
+                    setText('s2_s1Annual', formatMoney(s1Amount / s1Years));
+                } else {
+                    setText('s2_s1Monthly', "-");
+                    setText('s2_s1Quarterly', "-");
+                    setText('s2_s1SemiAnnual', "-");
+                    setText('s2_s1Annual', "-");
+                }
+
+                const s2Percent = 100 - s1Percent;
+                setVal('s2_s2Percent', s2Percent);
+                const s2Amount = remaining * (s2Percent / 100);
+                const s2Years = totalYears - s1Years;
+                
+                setText('s2_s2TotalAmount', formatMoney(s2Amount));
+                setText('s2_disp_s2Years', s2Years > 0 ? s2Years : 0);
+
+                if (s2Years > 0 && s2Amount > 0) {
+                    setText('s2_s2Monthly', formatMoney(s2Amount / (s2Years * 12)));
+                    setText('s2_s2Quarterly', formatMoney(s2Amount / (s2Years * 4)));
+                    setText('s2_s2SemiAnnual', formatMoney(s2Amount / (s2Years * 2)));
+                    setText('s2_s2Annual', formatMoney(s2Amount / s2Years));
+                } else {
+                    setText('s2_s2Monthly', "-");
+                    setText('s2_s2Quarterly', "-");
+                    setText('s2_s2SemiAnnual', "-");
+                    setText('s2_s2Annual', "-");
+                }
+            }
+        }
+
+        // --- Sheet 4 Logic ---
+        function calculateSheet4() {
+            const price = getVal('s4_unitPrice');
+            const dpPct = getVal('s4_dpPercent');
+            const years = getVal('s4_installYears');
+            const hoPct = getVal('s4_hoPercent');
+            const maintPct = getVal('s4_maintPercent');
+            
+            const pay3mPct = getVal('s4_pay3m_pct');
+            const pay6mPct = getVal('s4_pay6m_pct');
+            
+            const annualPct = getVal('s4_annualVal_pct');
+            const annualPayment = getVal('s4_annualPayment');
+
+            if (price > 0) {
+                const dpAmt = price * (dpPct / 100);
+                const hoAmt = price * (hoPct / 100);
+                const maintAmt = price * (maintPct / 100);
+
+                setText('s4_dpAmount', formatMoney(dpAmt));
+                setText('s4_hoAmount', formatMoney(hoAmt));
+                setText('s4_maintAmount', formatMoney(maintAmt));
+
+                const pay3mAmt = price * (pay3mPct / 100);
+                const pay6mAmt = price * (pay6mPct / 100);
+                setText('s4_pay3mAmt', formatMoney(pay3mAmt));
+                setText('s4_pay6mAmt', formatMoney(pay6mAmt));
+
+                const annualSingle = price * (annualPct / 100);
+                const totalAnnuals = annualSingle * annualPayment;
+                
+                setText('s4_annualTotalAmt', formatMoney(totalAnnuals));
+                setText('s4_disp_annualPayment', annualPayment);
+                setText('s4_disp_annualSingle', formatMoney(annualSingle));
+
+                const totalDeducted = dpAmt + hoAmt + pay3mAmt + pay6mAmt + totalAnnuals;
+                const financedAmount = price - totalDeducted;
+
+                setText('s4_financedAmount', formatMoney(financedAmount));
+
+                if (financedAmount > 0 && years > 0) {
+                    setText('s4_monthly', formatMoney(financedAmount / (years * 12)));
+                    setText('s4_quarterly', formatMoney(financedAmount / (years * 4)));
+                    setText('s4_semiAnnual', formatMoney(financedAmount / (years * 2)));
+                    setText('s4_annual', formatMoney(financedAmount / years));
+                } else {
+                    setText('s4_monthly', "-");
+                    setText('s4_quarterly', "-");
+                    setText('s4_semiAnnual', "-");
+                    setText('s4_annual', "-");
+                }
+            }
+        }
+    </script>
+</body>
+</html>
